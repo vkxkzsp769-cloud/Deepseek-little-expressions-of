@@ -141,15 +141,6 @@ function cleanup() {
 function apply(ctx) {
   injectStyle();
 
-  /* dsh-ball-browser 悬浮窗桥：只有 App 注入了 window.DshBallApp 才启动，
-   * 普通浏览器里完全静默（见 40-bridge.js）。 */
-  var stopBridge = startBallBridge();
-  ctx.effect(function () {
-    return function () {
-      if (typeof stopBridge === "function") stopBridge();
-    };
-  }, "dsh-float-ball: app bridge");
-
   var kick = window.setTimeout(function () { bootstrap(); }, 80);
   ctx.effect(function () {
     return function () { window.clearTimeout(kick); };

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PKG = '@dsh-local/dsh-client-ui-float-ball';
-const VERSION = '0.2.9';
+const VERSION = '0.2.10';
 
 const read = (rel) => readFileSync(join(here, rel), 'utf8');
 const pad = (n) => String(n).padStart(2, '0');
@@ -36,7 +36,7 @@ const engineModule =
   `});\n`;
 
 /* ---- 2) 主模块：src/client/*.js 按文件名顺序拼接 ---------------------- */
-const parts = ['10-util.js', '15-style.js', '18-speech.js', '22-pricing.js', '24-life.js', '20-ball.js', '25-brain.js', '30-panel.js', '40-bridge.js', '90-main.js'];
+const parts = ['10-util.js', '15-style.js', '18-speech.js', '22-pricing.js', '24-life.js', '20-ball.js', '25-brain.js', '30-panel.js', '90-main.js'];
 const body = parts
   .map((file) => {
     const src = read(join('src/client', file));
