@@ -358,6 +358,13 @@ dsh 0.3 把前端升级到了 **React 19.3.1**，而 `ReactDOM.render` 在 React
 - 主题映射：插件的 `ink` → App 认识的 `dark`，`cream` 保持 `cream`。
 - 普通浏览器里不会发任何额外请求，行为与 0.2.4 完全一致。
 
+### 0.2.6 — 修页面加载时序导致的「插件未连接」
+
+App 的 `onPageFinished` 会先把 `pluginSeen` 复位为 `false`，再推一条 host 给页面。
+如果插件已经先发过 hello，这条复位就会把连接状态盖回「未连接」且不再自动恢复。
+现在 `__dshBallApp.host` 收到 `pluginSeen:false` 时会补发一次 hello；App 随后的
+host 里 `pluginSeen` 已是 `true`，不会再次触发，所以不会 hello↔host 死循环。
+
 ## ⚠️ 已知限制 / 后续可做
 
 - 时段判定按「工作日 + 两个高峰窗口」计算，**识别不了中国法定节假日**（需要联网日历）；
