@@ -77,7 +77,7 @@ function ballBridgeSnapshot() {
     emotionName: ballBridgeEmotionName(live),
     running: ui.running === true,
     mood: brain.id ? String(brain.id) : "",
-    taskMood: ui.taskMood ? String(ui.taskMood) : "",
+    taskMood: ui.running !== true ? "" : (ui.taskMood ? String(ui.taskMood) : ""),
     reason: brain.reason ? String(brain.reason).slice(0, 60) : "",
     bubble: bubble,
     pricing: pricing,
@@ -199,6 +199,8 @@ function startBallBridge() {
           hiddenForApp = info.overlay;
           setBallBridgeHidden(hiddenForApp);
         }
+        /* App 主动联系（回前台 / 点悬浮球）：算一次“有人理”，闲时小动作继续 */
+        if (typeof lifeNoteActivity === "function") lifeNoteActivity();
         /* App 刚连上 / 页面回前台：补推一次当前状态。
          * 这里**不能**再回 hello，否则会 hello -> host -> hello 无限循环。 */
         pushNow(true);
@@ -211,6 +213,7 @@ function startBallBridge() {
       try {
         var c = typeof json === "string" ? JSON.parse(json) : json;
         if (!c || typeof c !== "object") return false;
+        if (typeof lifeNoteActivity === "function") lifeNoteActivity();
         var name = typeof c.name === "string" ? c.name : "";
         if (name === "say") {
           var ui = uiStore.get() || {};

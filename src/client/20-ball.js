@@ -511,22 +511,22 @@ function FloatBall() {
     [ui.running, ui.mood, ui.taskMood, cfg.auto, cfg.anim, cfg.brain, ui.brain && ui.brain.id, cfg.emotion]
   );
 
-  /* ---- 生命循环：会话在跑时开启心跳与动作；结束即停 ---- */
+  /* ---- 生命循环：跑任务时打工，闲下来也有自己的小情绪 ---- */
   var runningRef = react.useRef(false);
   runningRef.current = ui.running === true;
 
   react.useEffect(
     function () {
-      if (!ui.running || cfg.auto === false || cfg.anim === false) return undefined;
+      if (cfg.anim === false) return undefined;
       var stop = startLifeLoop(ref, function () { return runningRef.current; });
       return function () {
         stop();
         uiStore.set({ taskMood: null });
       };
     },
-    /* 只依赖“是否在跑 + 开关”：taskMood 由 mood 效果消费，不能进这里，
-     * 否则每一拍都会重启心跳 */
-    [ui.running, cfg.auto, cfg.anim]
+    /* 只在「小动作」开关变化时重建循环：跑/歇切换由循环内部自己感知，
+     * 不能把 ui.running 放进依赖，否则每次跑/歇都重启心跳、闲时节奏被打乱。 */
+    [cfg.anim]
   );
 
   /* ---- 敲字时看输入框：被打断就抬头看你一眼 ---- */

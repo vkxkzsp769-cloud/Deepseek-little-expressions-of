@@ -278,19 +278,19 @@ function PanelContent(props) {
           "小动作",
           [
             {
-              label: "边跑边动",
+              label: "活泼一点",
               on: cfg.anim !== false,
-              title: "跑任务时不只是「思考中」：会换工作表情（处理中/检索资料/接收任务/复述回忆）、偶尔惊讶一下，还会自旋、弹跳、撒花",
+              title: "跑任务时不只是「思考中」：会换工作表情、偶尔惊讶一下，还会自旋、弹跳、撒花；空闲时也会自己换个表情、动一动",
               act: function () { panelPatch({ anim: true }); }
             },
             {
-              label: "安静工作",
+              label: "安静一点",
               on: cfg.anim === false,
-              title: "跑任务时只保持「思考中」",
+              title: "不自动换表情、不做小动作（跑任务时保持「思考中」）",
               act: function () { panelPatch({ anim: false }); }
             }
           ],
-          "跑任务期间要不要有些小动作"
+          "跑任务、发呆时要不要有些小表情和小动作"
         ),
         toggleRow(
           "时段",
@@ -469,7 +469,7 @@ function PanelContent(props) {
             {
               label: "会自动犯困",
               on: cfg.idle,
-              title: "1 分钟无操作转待机，3 分钟后进入睡眠",
+              title: "没人理一会儿就先停下闲时小动作，之后 1 分钟转待机，3 分钟后进入睡眠",
               act: function () { panelPatch({ idle: true }); }
             },
             {
