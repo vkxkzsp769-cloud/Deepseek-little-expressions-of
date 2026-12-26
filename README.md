@@ -331,6 +331,16 @@ node --check lib/client.js     # 语法自检
 代价说明：`message` 模式下调用次数变多，但单次仍是极短分类（约 0.3k 输入 / 0.2k 输出），
 且有 20 秒节流；嫌费 token 可在面板「心情 → 时机」切回「每轮任务」。
 
+### 0.2.4 — 适配 dsh 0.3 / React 19（修复「球不显示」）
+
+dsh 0.3 把前端升级到了 **React 19.3.1**，而 `ReactDOM.render` 在 React 19 里已经被移除。
+客户端引导里的 `reactDom.render(...)` 会抛 `reactDom.render is not a function`，被 `bootstrap()`
+的 `.catch` 吞掉后只留一条控制台警告，所以页面上什么都看不到。
+
+改为 `require("react-dom/client").createRoot(container)` 挂载，并在 `cleanup()` 里 `unmount()`。
+`react-dom/client` 由 dsh 0.3 的 `dsh-client-ui-react` 模块提供，React 18 同样支持 `createRoot`，
+所以这次改动对旧版 dsh 也兼容。
+
 ## ⚠️ 已知限制 / 后续可做
 
 - 时段判定按「工作日 + 两个高峰窗口」计算，**识别不了中国法定节假日**（需要联网日历）；

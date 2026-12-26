@@ -4,13 +4,13 @@
  * ========================================================================== */
 
 var reactDom = require("react-dom");
+var reactDomClient = require("react-dom/client");
 
 /* ============================== Portal ============================== */
 
 /**
  * 把面板渲染到 body 上的独立容器里：布局槽位都处在会被裁剪 / 滚动的容器
- * 内，浮层挂到 body 才不会被裁剪。这里不 require("react-dom/client")，
- * 因为模块表只保证 react-dom 可用，createPortal 一样能渲染到别处。
+ * 内，浮层挂到 body 才不会被裁剪。createPortal 仍然由 react-dom 提供。
  */
 function Portal(props) {
   var box = react.useMemo(function () {
@@ -48,6 +48,8 @@ function FloatBallLayer() {
 /* ============================== 引导 ============================== */
 
 var booted = false;
+/** 球的 React 19 根；React 19 已移除 ReactDOM.render，必须走 createRoot。 */
+var ballRoot = null;
 
 /** 三处配置合并：内置默认 -> 本地缓存 -> 宿主文件（后者优先）。 */
 function resolveConfig() {
@@ -94,7 +96,8 @@ function bootstrap() {
       var container = document.createElement("div");
       container.id = "dsh-float-ball-root";
       document.body.appendChild(container);
-      reactDom.render(jsx(FloatBallLayer, {}), container);
+      ballRoot = reactDomClient.createRoot(container);
+      ballRoot.render(jsx(FloatBallLayer, {}));
     })
     .catch(function (err) {
       booted = false;
@@ -119,6 +122,10 @@ function injectStyle() {
 
 function cleanup() {
   if (typeof document === "undefined") return;
+  if (ballRoot) {
+    try { ballRoot.unmount(); } catch (err) { /* 已卸载则忽略 */ }
+    ballRoot = null;
+  }
   var el = document.getElementById(STYLE_ID);
   if (el) el.remove();
   var root = document.getElementById("dsh-float-ball-root");
