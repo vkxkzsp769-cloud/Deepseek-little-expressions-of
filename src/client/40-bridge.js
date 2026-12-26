@@ -17,6 +17,16 @@
 var BALL_BRIDGE_PATH = "/dsh-ball-bridge";
 var BALL_BRIDGE_HEARTBEAT_MS = 5000;   /* 无变化时最多 1 条 / 5 秒心跳 */
 var BALL_BRIDGE_PUSH_GAP_MS = 120;     /* 变化即时推，但同一阵抖动里合并一下 */
+var BALL_BRIDGE_CLASS = "dfb-bridge-host"; /* 挂在 <html> 上：隐藏页面内重复的球/气泡 */
+
+/** 让 App 的悬浮窗接管显示（隐藏页面里的球）；overlay 关了再把页面球放出来。 */
+function setBallBridgeHidden(hidden) {
+  try {
+    if (typeof document === "undefined" || !document.documentElement) return;
+    if (hidden) document.documentElement.classList.add(BALL_BRIDGE_CLASS);
+    else document.documentElement.classList.remove(BALL_BRIDGE_CLASS);
+  } catch (err) { /* ignore */ }
+}
 
 /** 在引擎的 32 个表情表里找名字（找不到就空串）。 */
 function ballBridgeEmotionName(id) {
@@ -115,6 +125,10 @@ function startBallBridge() {
   var lastPushAt = 0;
   var pushTimer = 0;
   var heartbeatTimer = 0;
+  /* 默认按「App 的悬浮窗已接管」处理：页面里的球先藏起来，避免和系统悬浮窗
+   * 出现两颗球、两个气泡。只有 App 明确说 overlay 关了，才把页面球放回来。 */
+  var hiddenForApp = !(window.__dshBallAppHost && window.__dshBallAppHost.overlay === false);
+  setBallBridgeHidden(hiddenForApp);
 
   function postToApp(payload) {
     if (stopped) return;
@@ -180,6 +194,11 @@ function startBallBridge() {
          * 这时补发一次 hello，让 App 重新认领插件；App 收到 hello 后回推的
          * host 里 pluginSeen 已是 true，不会再次触发 hello，所以不会循环。 */
         if (info.pluginSeen === false) hello();
+        /* App 的 host 里带 overlay 开关：悬浮窗开了就藏页面球，关了就把页面球放回来 */
+        if (typeof info.overlay === "boolean") {
+          hiddenForApp = info.overlay;
+          setBallBridgeHidden(hiddenForApp);
+        }
         /* App 刚连上 / 页面回前台：补推一次当前状态。
          * 这里**不能**再回 hello，否则会 hello -> host -> hello 无限循环。 */
         pushNow(true);
@@ -228,6 +247,7 @@ function startBallBridge() {
     if (window.__dshBallApp && window.__dshBallApp.__dshFloatBall === true) {
       try { delete window.__dshBallApp; } catch (err) { window.__dshBallApp = undefined; }
     }
+    setBallBridgeHidden(false);
     try { if (typeof app.bye === "function") app.bye(); } catch (err) { /* ignore */ }
   };
 }

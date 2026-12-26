@@ -365,6 +365,17 @@ App 的 `onPageFinished` 会先把 `pluginSeen` 复位为 `false`，再推一条
 现在 `__dshBallApp.host` 收到 `pluginSeen:false` 时会补发一次 hello；App 随后的
 host 里 `pluginSeen` 已是 `true`，不会再次触发，所以不会 hello↔host 死循环。
 
+### 0.2.7 — 接上 App 悬浮窗后，页面里不再重复显示球和气泡
+
+App 的悬浮窗接管后，页面里原本那颗球、气泡和首次提示会和系统悬浮窗重复
+（一张截图里出现两颗球、两条相同的时段播报）。现在桥启动时会在 `<html>` 上挂
+`.dfb-bridge-host`，CSS 只管藏掉 `.dfb-ball` / `.dfb-bubble` / `.dfb-hint`
+（侧边栏的面板 `.dfb-portal` 保留，仍可改设置）。
+
+- App 明确推 `overlay:false`（用户关了悬浮窗）时，页面里的球会自动放回来；
+- 普通浏览器没有 `DshBallApp`，不受影响；
+- 引擎与 AI 心情逻辑仍照常运行，所以系统悬浮窗里的表情、气泡、时段播报不受影响。
+
 ## ⚠️ 已知限制 / 后续可做
 
 - 时段判定按「工作日 + 两个高峰窗口」计算，**识别不了中国法定节假日**（需要联网日历）；

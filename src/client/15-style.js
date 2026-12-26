@@ -49,6 +49,11 @@ var CSS = [
   "animation:dfb-hint-in .3s cubic-bezier(.2,.9,.3,1);pointer-events:none;}",
   "@keyframes dfb-hint-in{from{opacity:0;transform:translateY(6px) scale(.96);}to{opacity:1;transform:none;}}",
 
+  /* ---------- 已交给 App 的安卓悬浮窗接管：页面里不再重复画一颗球 ----------
+   * 由 40-bridge.js 在 html 上挂 .dfb-bridge-host；只藏球 / 气泡 / 首次提示，
+   * 侧边栏「表情球」打开的设置面板（.dfb-portal）仍然可用。 */
+  ".dfb-bridge-host .dfb-ball,.dfb-bridge-host .dfb-bubble,.dfb-bridge-host .dfb-hint{display:none !important;}",
+
   /* ---------- 配置面板（Portal 到 body，fixed 定位） ---------- */
   ".dfb-panel{position:fixed;z-index:260;width:290px;max-height:min(76vh,620px);display:flex;",
   "user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;",
