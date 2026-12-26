@@ -393,6 +393,20 @@ App 的悬浮窗接管后，页面里原本那颗球、气泡和首次提示会�
 - 这两个行为都由原来的「小动作」开关控制（文案改为「活泼一点 / 安静一点」），
   关掉后回到完全安静；没有新增配置项，也没有增加模型调用次数。
 
+### 0.2.9 — 修 DSH 0.3 下宿主通道全部 500（AI 心情/说话/悬浮窗轮询失效的根因）
+
+`scoped.connection.admit(req)` 在 DSH 0.3 里会抛
+`cannot get property "connection.authentication" without inject`（connection 服务内部要读
+`connection.authentication`，但 `ctx.inject(['webServer'], scoped)` 的作用域只注入了 webServer）。
+结果是 `/float-ball-rpc` 和 `/dsh-ball-bridge` 的每个请求都 500：
+- AI 心情（`float-ball/mood`）、说话（`say`）、时段价格（`pricing`）、配置写入全部失败，
+  球只剩本地的小动作和用户手选表情——这是 0.2.8 之前「表情切换少」的另一半原因；
+- 悬浮窗 App 每 1.5 秒轮询的 `/dsh-ball-bridge/status` 一直拿不到状态。
+
+现在两个路由都不再手动 `admit`：`webServer.register` 的路由默认 `auth=required`，
+webServer 会在进入 handler 前用 connection 的认证链路完成 Host/Origin + 浏览器会话校验
+（页面 WebView 和 App 原生轮询都已实测能通过该门禁）。
+
 ## ⚠️ 已知限制 / 后续可做
 
 - 时段判定按「工作日 + 两个高峰窗口」计算，**识别不了中国法定节假日**（需要联网日历）；
