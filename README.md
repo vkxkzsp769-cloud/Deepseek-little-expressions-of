@@ -341,6 +341,23 @@ dsh 0.3 把前端升级到了 **React 19.3.1**，而 `ReactDOM.render` 在 React
 `react-dom/client` 由 dsh 0.3 的 `dsh-client-ui-react` 模块提供，React 18 同样支持 `createRoot`，
 所以这次改动对旧版 dsh 也兼容。
 
+### 0.2.5 — 接进 dsh-ball-browser 的安卓悬浮窗接口
+
+按 `dsh-ball-browser/docs/INTERFACES.md`（v1 + 修订 A）把表情球接进安卓端悬浮窗：
+
+- **客户端**（`src/client/40-bridge.js`）：只有页面里存在 `window.DshBallApp`（即跑在
+  dsh-ball-browser 的主 WebView 里）才启动，否则完全静默。启动时发 `hello`，随后按
+  BallState 信封推送表情 / 运行状态 / AI 心情 / 气泡 / 时段 / 配置；
+  状态变化即时推（120ms 合并抖动），无变化每 5 秒一条心跳。
+  同时创建 `window.__dshBallApp.host` / `.cmd`：收到 App 的 `host` 补推状态，
+  收到 `cmd.say` 让页面里的球说一句（带文本就照说，不带就让模型/台词库说）。
+- **宿主半**（`lib/index.js`）：新增 `/dsh-ball-bridge` 通道 ——
+  `POST /dsh-ball-bridge/status` 返回最近一次推上来的 `{ ok:true, value:{ state } }`，
+  `POST /dsh-ball-bridge/state` 接收页面推上来的状态；鉴权复用 `connection.admit`，
+  非 POST → 405、未知端点 → 404。
+- 主题映射：插件的 `ink` → App 认识的 `dark`，`cream` 保持 `cream`。
+- 普通浏览器里不会发任何额外请求，行为与 0.2.4 完全一致。
+
 ## ⚠️ 已知限制 / 后续可做
 
 - 时段判定按「工作日 + 两个高峰窗口」计算，**识别不了中国法定节假日**（需要联网日历）；

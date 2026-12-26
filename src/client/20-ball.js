@@ -858,10 +858,10 @@ function FloatBall() {
      * 直接说一句指定的内容（时段播报等固定文案用它）。
      * 不走模型、不查台词库：内容必须准，也不能花 token。
      */
-    FloatBallActions.sayText = function (moodId, text) {
+    FloatBallActions.sayText = function (moodId, text, source) {
       if (!text) return;
       if (currentCfg().bubble === false) return;
-      showSpeech(text, "pricing", String(moodId || ""), "");
+      showSpeech(text, source || "pricing", String(moodId || ""), "");
     };
 
     /* 按指定表情说一句（走模型/台词库） */
